@@ -4,6 +4,10 @@ const notificationContainer = document.getElementById('notification-container');
 
 let notificationId = 0;
 
+let adviceCache = [];
+
+let notificationCount = 0;
+
 
 async function fetchAdvice() {
     try {
@@ -16,14 +20,27 @@ async function fetchAdvice() {
     }
 }
 
+function getRandomCachedAdvice() {
+    if (adviceCache.length === 0) return null;
+    const randomIndex = Math.floor(Math.random() * adviceCache.length);
+    return adviceCache[randomIndex];
+}
 
-function createNotificationElement(advice, id) {
+
+function createNotificationElement(advice, id, isFromCache) {
     const notification = document.createElement('div');
     notification.className = 'notification';
     notification.id = `notification-${id}`;
     
+    if (isFromCache) {
+        notification.classList.add('from-cache');
+    }
+    
+    const badge = isFromCache ? '<span class="badge">Z archivu</span>' : '<span class="badge fresh">Čerstvé</span>';
+    
     notification.innerHTML = `
         <div class="notification-content">
+            ${badge}
             <p>${advice}</p>
         </div>
         <button class="close-btn" onclick="closeNotification(${id})">×</button>
@@ -34,10 +51,30 @@ function createNotificationElement(advice, id) {
 
 
 async function showNotification() {
-    const advice = await fetchAdvice();
+    notificationCount++;
+    
+    let advice;
+    let isFromCache = false;
+    
+    const shouldUseCache = (notificationCount % 3 === 0) || (Math.random() < 0.3);
+    
+    if (shouldUseCache && adviceCache.length > 0) {
+        advice = getRandomCachedAdvice();
+        isFromCache = true;
+        console.log(' Rada z cache:', advice);
+    } else {
+        advice = await fetchAdvice();
+        
+        if (!adviceCache.includes(advice)) {
+            adviceCache.push(advice);
+            console.log(' Uloženo do cache. Celkem rad:', adviceCache.length);
+        }
+        
+        console.log(' Čerstvá rada z API:', advice);
+    }
     
     const id = notificationId++;
-    const notification = createNotificationElement(advice, id);
+    const notification = createNotificationElement(advice, id, isFromCache); // UPRAVENO: Přidán parametr isFromCache
     
     notificationContainer.appendChild(notification);
     
