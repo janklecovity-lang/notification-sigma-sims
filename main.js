@@ -1,7 +1,7 @@
 
-import { fetchAdvice } from './api.js';
-import { addToCache, getRandomCachedAdvice, incrementNotificationCount, shouldUseCache, isCacheEmpty } from './cache.js';
-import { createNotificationElement, displayNotification, setAutoClose } from './ui.js';
+import { fetchAdvice } from 'C:\\Users\\benyx\\Desktop\\simulator_notifikaci\\api.js';
+import { addToCache, getRandomCachedAdvice, incrementNotificationCount, shouldUseCache, isCacheEmpty } from 'C:\\Users\\benyx\\Desktop\\simulator_notifikaci\\cache.js';
+import { createNotificationElement, displayNotification, setAutoClose } from 'C:\\Users\\benyx\\Desktop\\simulator_notifikaci\\ui.js';
 
 
 async function showNotification() {
